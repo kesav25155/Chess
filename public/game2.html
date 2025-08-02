@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Play vs Bot / Analysis</title>
+  <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+  <script src="chessboardjs-1.0.0/js/chessboard-1.0.0.min.js"></script>
+  <script src="chessboardjs-1.0.0/js/chessboard-1.0.0.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+  <link rel="stylesheet" href="chessboardjs-1.0.0/css/chessboard-1.0.0.min.css">
+  <link rel="stylesheet" href="chessboardjs-1.0.0/css/chessboard-1.0.0.css">
+  <script src="kingdom-master/js/stockfish8.js"></script>
+  <style>
+    /* Base Styling */
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: linear-gradient(to bottom right, #1a1a2e, #162447, #0f0c29);
+
+      margin: 0;
+      padding: 0;
+      padding-top: 40px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: #ffffff;
+    }
+
+    h1 {
+      color: #1de9b6;
+      font-family: 'Raleway', sans-serif;
+      font-size: 32px;
+      text-align: center;
+      text-shadow: 0 0 20px rgba(29, 233, 182, 0.6);
+      letter-spacing: 3px;
+    }
+
+    /* Main Content Container */
+    .wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 40px;
+    }
+
+    .info-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    #myBoard {
+  width: 450px;
+  border: 6px solid #1de9b6; /* Slightly thicker border for better definition */
+  border-radius: 15px; /* Rounded corners for a smooth look */
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5); /* Softer shadow for a more subtle effect */
+  background-color: rgba(255, 255, 255, 0.05); /* Slight background for the board */
+  padding: 10px; /* Optional: Adds padding inside the border */
+}
+
+
+    .player-profile-container {
+      display: flex;
+      justify-content: space-around;
+      width: 100%;
+    }
+
+    .player-profile {
+      width: 200px;
+      background: rgba(0, 0, 0, 0.8);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+      transition: transform 0.3s ease;
+      text-align: center;
+    }
+
+    .player-profile img {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      border: 3px solid #1de9b6;
+    }
+
+    .player-profile h3 {
+      color: #1de9b6;
+      font-size: 22px;
+      margin-top: 15px;
+    }
+
+    .player-profile p {
+      color: #eeeeee;
+      font-size: 16px;
+    }
+
+    .fide-rating {
+      color: #f39c12;
+      font-size: 18px;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    .player-profile:hover {
+      transform: scale(1.05);
+    }
+
+    .player-profile button {
+      margin-top: 10px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: none;
+      background-color: #f39c12;
+      color: white;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .player-profile button:hover {
+      background-color: #e67e22;
+    }
+/* Player Section: Center the profile and PGN box */
+.player-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center; /* Center the profile and PGN box */
+  margin-bottom: 30px; /* Add space between sections */
+}
+
+/* Player Profile: Centered above the PGN box */
+.player-profile {
+  text-align: center;
+  margin-bottom: 20px; /* Space between profile and PGN box */
+}
+
+/* PGN Box Styling (appearing below profiles) */
+.pgn-box {
+  background-color: rgba(0, 0, 0, 0.9);
+  padding: 15px;
+  border-radius: 10px;
+  width: 400px; /* Fixed width to ensure 5 items per row */
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px; /* Space between PGN box and next section */
+}
+
+/* Common PGN Item Styling */
+.pgn-item {
+  display: inline-block;
+  padding: 8px;
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: 5px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+  margin: 5px;
+  width: calc(20% - 10px); /* Ensure 5 items per row with equal spacing */
+  box-sizing: border-box;
+}
+
+/* PGN Container Flexbox (fixed at 5 items per row, no growth) */
+.pgn-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* Color differentiation for White and Black PGNs */
+#whitePgn .pgn-item {
+  color: #1de9b6; /* Cyan-green for White PGN items */
+}
+
+#blackPgn .pgn-item {
+  color: #ff5252; /* Red for Black PGN items */
+}
+
+/* Border for distinguishing PGN boxes */
+#whitePgnBox {
+  border: 2px solid #1de9b6;
+}
+
+#blackPgnBox {
+  border: 2px solid #ff5252;
+}
+
+/* Modal Styling */
+#gameOverModal, #confirmationModal {
+  display: none;
+  position: fixed;
+  z-index: 10;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.85);
+  justify-content: center;
+  align-items: center;
+}
+
+#gameOverModalContent, #confirmationModalContent {
+  background-color: #1de9b6;
+  padding: 30px;
+  border-radius: 20px;
+  text-align: center;
+  color: #141e30;
+  font-size: 28px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7);
+  max-width: 500px;
+  width: 90%;
+}
+
+#gameOverModal button, #confirmationModal button {
+  margin-top: 20px;
+  padding: 12px 25px;
+  font-size: 18px;
+  background-color: #f39c12;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.3s ease;
+}
+
+#gameOverModal button:hover, #confirmationModal button:hover {
+  background-color: #e67e22;
+}
+    /* Responsive Styles */
+    @media (max-width: 768px) {
+      .wrapper {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      #myBoard {
+        width: 320px;
+      }
+
+      .player-profile {
+        width: 45%;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .player-profile {
+        width: 80%;
+        margin-bottom: 20px;
+      }
+
+      #myBoard {
+        width: 250px;
+      }
+    }
+    #skillLevelPopout {
+  display: flex; /* This ensures the pop-out is centered on the screen */
+  position: fixed;
+  z-index: 10;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.85);
+  justify-content: center;
+  align-items: center;
+}
+
+#skillLevelPopoutContent {
+  background-color: #1de9b6;
+  padding: 30px;
+  border-radius: 20px;
+  text-align: center;
+  color: #141e30;
+  font-size: 28px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7);
+  max-width: 500px;
+  width: 90%;
+}
+
+#skillLevelPopout button {
+  margin-top: 20px;
+  padding: 12px 25px;
+  font-size: 18px;
+  background-color: #f39c12;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.3s ease;
+}
+
+#skillLevelPopout button:hover {
+  background-color: #e67e22;
+}
+
+/* Profile-like Card Styling */
+.card-profile {
+  width: 200px;
+  background: rgba(0, 0, 0, 0.8);
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+  transition: transform 0.3s ease;
+  text-align: center;
+  margin-top: 20px;
+}
+
+.card-profile img {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  border: 3px solid #1de9b6;
+}
+
+.card-profile h3 {
+  color: #1de9b6;
+  font-size: 22px;
+  margin-top: 15px;
+}
+
+.card-profile p {
+  color: #eeeeee;
+  font-size: 16px;
+}
+
+.card-profile .depth-level {
+  color: #f39c12;
+  font-size: 18px;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.card-profile:hover {
+  transform: scale(1.05);
+}
+.card-container{
+  display: flex;
+  justify-content: space-between; /* Evenly spaces out the cards */
+  align-items: center; /* Aligns the cards vertically in the center */
+  flex-wrap: wrap; /* Allows wrapping if the screen is too small */
+  gap: 20px; /* Adds a gap between the cards */
+  margin-top: 20px;
+}
+
+  </style>
+</head>
+<body>
+  <style>
+    header {
+      width: 98%;
+      position: fixed;
+      top: 0;
+      left: 0;
+      padding: 10px 15px;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: url('https://t4.ftcdn.net/jpg/09/08/55/41/360_F_908554128_2fR6QaVgxMcmN8dRk0z1hWW0xwqMs34o.jpg') center/cover no-repeat;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+  }
+
+  header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 15, 15, 0.7);
+      z-index: -1;
+  }
+
+  #logo {
+      width: 100px; border-radius:50px;
+  }
+
+  h1 {
+      color: #1de9b6;
+      font-family: 'Raleway', sans-serif; /* Font for header */
+      font-size: 28px;
+      margin: 0;
+      flex-grow: 1;
+      text-align: center;
+      text-shadow: 0 0 10px rgba(29, 233, 182, 0.5);
+  }
+
+  #profile {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #1de9b6;
+      transition: transform 0.3s;
+  }
+
+  #profile:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 15px rgba(29, 233, 182, 0.7);
+  }
+
+#profile-container {
+padding-right:50px;
+position: relative;
+}
+
+.submenu {
+display: none; /* Hide by default */
+position: absolute;
+top: 50px; /* Adjust as needed */
+right: 0; /* Align to the right */
+background-color: rgba(29, 233, 182, 0.9);
+border-radius: 5px;
+box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+z-index: 100;
+}
+#profile-container:hover .submenu {
+display: block; /* Show on hover */
+}
+
+.submenu a {
+display: block; /* Stack submenu items */
+padding: 10px 15px;
+color: black;
+text-decoration: none;
+}
+
+.submenu a:hover {
+background-color: rgba(0, 0, 0, 0.1); /* Add hover effect */
+}
+
+</style>
+<header>
+  <a href="index.html"><img id="logo" src="logo.jpg" alt="Logo"></a>
+  <h1>Chess Wars</h1>
+  <div id="profile-container">
+<img id="profile" src="profile.png" alt="Profile">
+<div id="submenu" class="submenu">
+  <!-- Submenu items will be injected here via JavaScript -->
+</div>
+</div>
+</header>
+<script>
+  document.addEventListener('DOMContentLoaded', async () => {
+    const response = await fetch('/checklogin');
+    const data = await response.json();
+    const submenu = document.getElementById('submenu');
+
+    if (data.loggedIn) {
+      submenu.innerHTML = `<a href="#" onclick="logout()">Logout</a>`;
+    } else {
+      submenu.innerHTML = `
+        <a href="login.html">Sign In</a>
+        <a href="register.html">Register</a>
+      `;
+    }
+  });
+  
+  async function logout() {
+    const response = await fetch('/logout', {
+      method: 'POST', // Use POST for logout
+      credentials: 'include', // Include cookies for session
+    });
+
+    if (response.ok) {
+      document.getElementById('popup-message').innerText = "Logout Successful";
+      document.getElementById('popup').style.display = 'block';
+
+      // Redirect to index.html after a delay
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 2000); // 2-second delay before redirect
+    } else {
+      console.error('Logout failed');
+    }
+  }
+</script>
+</body>
+  <div class="wrapper">
+    <!-- White Player Profile and PGN -->
+    <div class="player-section">
+      <div class="player-profile">
+        <img src="White.png" alt="White Player">
+        <h3>White Player</h3>
+        <p>Profile: <span id="white-player">Player1</span></p>
+      </div>
+      <!-- White Player PGN (below profile) -->
+      <div id="whitePgnBox" class="pgn-box">
+        <label>PGN (White):</label>
+        <div class="pgn-container" id="whitePgn"></div>
+      </div>
+    </div>
+
+    <!-- Chessboard -->
+    <div id="myBoard"></div>
+
+    <!-- Black Player Profile and PGN -->
+    <div class="player-section">
+      <div class="player-profile">
+        <img src="Black.png" alt="Black Player">
+        <h3>Black Player</h3>
+        <p>Profile: <span id="black-player">Player2</span></p>
+      </div>
+      <!-- Black Player PGN (below profile) -->
+      <div id="blackPgnBox" class="pgn-box">
+        <label>PGN (Black):</label>
+        <div class="pgn-container" id="blackPgn"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Modal -->
+  <div id="gameOverModal">
+    <div id="gameOverModalContent">
+      <p id="gameOverMessage"></p>
+      <button id="restartGame">Restart Game</button>
+    </div>
+  </div>
+
+<div id="skillLevelPopout" class="skill-popout">
+  <div class="card-container" id="bot-container">
+    <!-- Bot cards will be inserted here dynamically -->
+  </div>
+</div>
+
+
+<script>
+var board = null;
+var game = new Chess();
+var stockfish = new Worker('kingdom-master/js/stockfish8.js');
+var skillLevel = 10; // Default difficulty level
+var depth = 15; // Default depth of Stockfish
+
+window.onload = function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const fen = urlParams.get('fen');
+    var isAnalysis = urlParams.get('analysis'); 
+
+    // If FEN is present, don't show the skill level popout
+    if (fen) {
+        document.getElementById('skillLevelPopout').style.display = 'none'; // Hide popout
+    } else {
+        document.getElementById('skillLevelPopout').style.display = 'flex'; // Show the pop-up
+    }
+
+    // If 'analysis' is present, remove the pgn-box
+    if (isAnalysis) {
+
+      // Hide the blackPgnBox element
+      var blackPgnBox = document.getElementById('blackPgnBox');
+      if (blackPgnBox) {
+          blackPgnBox.style.display = 'none'; // Hide the blackPgnBox
+      }
+
+      var whitePgnBox = document.getElementById('whitePgnBox');
+      if (blackPgnBox) {
+        whitePgnBox.style.display = 'none'; // Hide the blackPgnBox
+      }
+    }
+
+};
+
+
+
+// Get FEN from URL if present
+const urlParams = new URLSearchParams(window.location.search);
+const fen = urlParams.get('fen');
+
+// Initialize Stockfish UCI communication only once
+stockfish.postMessage('uci');  // This initializes the engine, do it once
+stockfish.postMessage('position fen' +fen);  // Set position to the provided FEN or start position
+ // Set Stockfish to start position
+
+// Determine if it's "analysis" or "resume" mode
+var isAnalysis = urlParams.get('analysis');  // If 'analysis' is not in the URL, assume resume mode
+// Fix event listeners for skill-card selection
+$(document).ready(function() {
+  // Fetch bots data using AJAX
+  $.ajax({
+    url: '/skill-levels',  // The server route to fetch bot data
+    method: 'GET',
+    success: function(data) {
+      // Empty the bot-container before appending new data
+      $('#bot-container').empty();
+
+      // Loop through the fetched bots and create card elements
+      data.forEach(function(bot) {
+        const botCard = `
+          <div class="card-profile" id="skill-card" class="card" data-skill="${bot.skillLevel}" data-depth="${bot.depthLevel}">
+            <img src="${bot.imageUrl}" alt="Skill Level Icon">
+            <h3>${bot.name}</h3>
+            <p>Level: <span class="skill-level">${bot.skillLevel}</span></p>
+            <p class="depth-level">Depth: <span class="depth-level">${bot.depthLevel}</span></p>
+          </div>
+        `;
+        $('#bot-container').append(botCard);  // Append the created card to the container
+      });
+    },
+    error: function(error) {
+      console.error('Error fetching bots data:', error);
+    }
+  });
+
+  // Use event delegation to bind the click event to dynamically added elements
+  $(document).on('click', '.card-profile', function() {
+    // Extract skill and depth values from the selected card
+    skillLevel = parseInt($(this).attr('data-skill'));
+    depth = parseInt($(this).attr('data-depth'));
+
+    // Check if values are correct
+    console.log('Skill Level:', skillLevel);
+    console.log('Depth Level:', depth);
+
+    // Ensure stockfish is available
+    if (typeof stockfish !== 'undefined') {
+      // Set the skill level and depth in Stockfish
+      stockfish.postMessage(`setoption name Skill Level value ${skillLevel}`);
+    } else {
+      console.log('Stockfish is not defined');
+    }
+
+    // Hide the skill-level pop-out after selection
+    $('#skillLevelPopout').hide();
+  });
+});
+
+// Initialize the chessboard
+var config = {
+  draggable: !isAnalysis,  // Pieces are only draggable in resume mode
+  position: fen ? fen : 'start',  // Load the position from the FEN if provided
+  onDragStart: onDragStart,
+  onDrop: onDrop,
+  onSnapEnd: onSnapEnd
+};
+board = Chessboard('myBoard', config);
+
+function onDragStart(source, piece, position, orientation) {
+  if (game.game_over()) return false;
+  if (piece.search(/^b/) !== -1) return false;// Prevent moving black pieces
+}
+function generateGameId() {
+      // Generate a unique game ID using current time and a random number
+      var timestamp = Date.now();  // Get the current time in milliseconds
+      var randomNum = Math.floor(Math.random() * 1000000);  // Generate a random number
+      return 'game_' + timestamp + '_' + randomNum;
+    }
+
+    var gameId = generateGameId();  // Use the generated game ID
+    console.log('Generated Game ID:', gameId);
+
+		document.addEventListener('DOMContentLoaded', async () => {
+			try {
+				const response = await fetch('/userprofile');
+				if (!response.ok) {
+					throw new Error('Failed to fetch user data');
+				}
+				const userData = await response.json();
+				
+				// Update the fields with user data
+				document.getElementById('white-player').textContent = userData.username;
+			} catch (error) {
+				console.error('Error fetching user data:', error);
+				// Optionally display an error message to the user
+			}
+		});
+    // Function to save game data via AJAX
+    function saveGameData(status) {
+      var gameData = {
+        game_id: gameId,
+        fen: game.fen(),
+        pgn:game.pgn(),
+        status: status,
+        skillLevel:skillLevel,
+        depth:depth
+      };
+
+      // AJAX request to save game data
+      fetch('/saveGame', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(gameData),
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          console.log('Game saved successfully');
+        } else {
+          console.error('Error saving game');
+        }
+      })
+      .catch((error) => {
+        console.error('Error:', error);
+      });
+    }
+function onDrop(source, target) {
+  var move = game.move({
+    from: source,
+    to: target,
+    promotion: 'q'
+  });
+
+  if (move === null) return 'snapback'; // Prevent illegal moves
+
+  updatePGN();
+  window.setTimeout(makeStockfishMove, 10); // Delay Stockfish move after White move
+  saveGameData('in_progress');
+  checkGameOver();
+}
+
+function onSnapEnd() {
+  board.position(game.fen());
+}
+
+function makeStockfishMove() {
+  stockfish.postMessage('position fen ' + game.fen());  // Pass the current FEN to Stockfish
+  stockfish.postMessage(`go depth ${depth}`);  // Let Stockfish calculate Black's move
+}
+
+stockfish.onmessage = function (event) {
+
+  var bestMove = parseStockfishOutput(event.data); // Parse the best move from Stockfish
+  
+  if (bestMove) {
+    game.move(bestMove);  // Apply the best move to the game state
+    board.position(game.fen()); // Update the board with the new position
+    updatePGN();  // Update the PGN with the latest moves
+    saveGameData('in_progress');
+    checkGameOver();  // Check if the game is over
+  }
+};
+
+// Parsing the Stockfish output to extract the move
+function parseStockfishOutput(data) {
+  
+  const bestMoveMatch = data.match(/bestmove\s([a-h][1-8][a-h][1-8])/); // Extract move (e.g., 'e7e5')
+  
+  if (bestMoveMatch) {
+    const move = bestMoveMatch[1]; // Example: 'e7e5'
+    const from = move.slice(0, 2); // 'e7'
+    const to = move.slice(2); // 'e5'
+    return {
+      from: from,
+      to: to
+    };
+  }
+  return null;
+}
+
+function updatePGN() {
+  var moves = game.history({ verbose: true });
+
+  var whitePgnContainer = document.getElementById('whitePgn');
+  var blackPgnContainer = document.getElementById('blackPgn');
+
+  whitePgnContainer.innerHTML = '';
+  blackPgnContainer.innerHTML = '';
+
+  for (var i = Math.max(0, moves.length - 10); i < moves.length; i++) {
+    // Create a div for each move
+    var moveItem = document.createElement('div');
+    moveItem.classList.add('pgn-item');
+    
+    // Move numbering (both for White and Black)
+    var moveNumber = Math.floor(i / 2) + 1;
+
+    // White's move (even index)
+    if (i % 2 === 0) {
+      // White's move in the White PGN container
+      moveItem.innerHTML = moveNumber + '. ' + moves[i].san;
+      whitePgnContainer.appendChild(moveItem);
+
+    } else {  // Black's move (odd index)
+      // Black's move in the Black PGN container
+      moveItem.innerHTML = moveNumber + '. ' + moves[i].san;
+      blackPgnContainer.appendChild(moveItem);
+    }
+  }
+
+}
+
+function checkGameOver() {
+  if (game.game_over()) {
+    var message = '';
+    if (game.in_checkmate()) {
+      message = 'Checkmate! ' + (game.turn() === 'w' ? 'Black' : 'White') + ' wins!';
+      saveGameData('completed');
+    } else if (game.in_draw()) {
+      message = 'It\'s a draw!';
+      saveGameData('draw');
+    }
+    showGameOverModal(message);
+  }
+}
+
+// Function to show the game over modal
+function showGameOverModal(message) {
+  $('#gameOverMessage').text(message);
+  $('#gameOverModal').css('display', 'flex');
+}
+
+// Difficulty level control
+$('#difficultyLevel').on('change', function () {
+  skillLevel = $(this).val();
+  stockfish.postMessage(`setoption name Skill Level value ${skillLevel}`);
+});
+
+// Restart Game Logic
+$('#restartGame').click(function() {
+  $('#gameOverModal').css('display', 'none');
+  game.reset();
+  board.start();
+  updatePGN();
+  gameId = generateGameId(); 
+  saveGameData('new_game'); 
+});
+
+
+  </script>
+</body>
+</html>

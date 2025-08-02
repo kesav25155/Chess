@@ -1,0 +1,78 @@
+/* Resetting some default styles for better customization */
+.clearfix-7da63 {
+  clear: both;
+}
+
+.board-b72b1 {
+  border: 4px solid #3b3b3b; /* Darker border color */
+  box-sizing: content-box;
+  border-radius: 8px; /* Round corners for the board */
+  background-color: #282828; /* Dark background for the board */
+}
+
+/* Styles for each square on the board */
+.square-55d63 {
+  float: left;
+  position: relative;
+  width: 60px; /* Adjust square size */
+  height: 60px;
+  border: 1px solid #3b3b3b; /* Square border color */
+  box-sizing: border-box;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* White and black squares */
+.white-1e1d7 {
+  background-color: #f4e0b8; /* Light beige background for white squares */
+  color: #4a4a4a; /* Darker text color */
+}
+
+.black-3c85d {
+  background-color: #6b4f3d; /* Dark brown color for black squares */
+  color: #f4e0b8; /* Light beige text for black squares */
+}
+
+/* Adding a hover effect for squares */
+.square-55d63:hover {
+  box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+}
+
+/* Highlighting squares when a piece is selected */
+.highlight1-32417,
+.highlight2-9c5d2 {
+  box-shadow: inset 0 0 10px 5px rgba(255, 255, 0, 0.7); /* Yellow highlight */
+}
+
+/* Notation and labels for the board */
+.notation-322f9 {
+  cursor: default;
+  font-family: "Arial", sans-serif;
+  font-size: 16px;
+  color: #432626; /* White color for notation */
+  position: absolute;
+  z-index: 2;
+}
+
+.alpha-d2270 {
+  bottom: 5px;
+  right: 5px;
+}
+
+.numeric-fc462 {
+  top: 5px;
+  left: 5px;
+}
+
+/* Add styling for the chess pieces */
+.piece {
+  font-family: 'Chess Symbols', sans-serif; /* Use chess piece fonts */
+  font-size: 2.5em;
+  transition: transform 0.3s ease; /* Smooth transition for piece movement */
+}
+
+/* Optional: Styling for the promotion squares */
+.promotion-square {
+  border: 2px solid #f39c12; /* Gold border for promotion squares */
+  background-color: #f7bc77; /* Soft orange color */
+}

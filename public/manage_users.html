@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Chess Bear</title>
+    <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@700&family=Montserrat:wght@400&display=swap" rel="stylesheet">
+    <style>
+		hr{
+			width: 30px; 
+			height:5px; 
+			border: none; 
+			background-color: #1de9b6; 
+			margin: 10px auto;
+			box-shadow: 0 0 10px rgba(29, 233, 182, 0.5);
+		}
+        body {
+            font-family: 'Montserrat', sans-serif; /* Default font for body */
+            background: linear-gradient(to bottom right, #1a1a2e, #162447, #0f0c29);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            color: #ffffff;
+        }
+
+        header {
+            width: 98%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 10px 15px;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: url('https://t4.ftcdn.net/jpg/09/08/55/41/360_F_908554128_2fR6QaVgxMcmN8dRk0z1hWW0xwqMs34o.jpg') center/cover no-repeat;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 15, 15, 0.7);
+            z-index: -1;
+        }
+
+        #logo {
+            width: 100px; border-radius:50px;
+        }
+
+        h1 {
+            color: #1de9b6;
+            font-family: 'Raleway', sans-serif; /* Font for header */
+            font-size: 28px;
+            margin: 0;
+            flex-grow: 1;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(29, 233, 182, 0.5);
+        }
+		h2{
+			color: gray;
+            margin: 0;
+            flex-grow: 1;
+            text-align: center;
+			text-shadow: 0 0 10px rgba(29, 233, 182, 0.3);;
+		}
+			
+        #profile {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #1de9b6;
+            transition: transform 0.3s;
+        }
+
+        #profile:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(29, 233, 182, 0.7);
+        }
+		
+		#profile-container {
+			padding-right:50px;
+			position: relative;
+		}
+
+		.submenu {
+			display: none; /* Hide by default */
+			position: absolute;
+			top: 50px; /* Adjust as needed */
+			right: 0; /* Align to the right */
+			background-color: rgba(29, 233, 182, 0.9);
+			border-radius: 5px;
+			box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+			z-index: 100;
+		}
+		#profile-container:hover .submenu {
+			display: block; /* Show on hover */
+		}
+
+		.submenu a {
+			display: block; /* Stack submenu items */
+			padding: 10px 15px;
+			color: black;
+			text-decoration: none;
+		}
+
+		.submenu a:hover {
+			background-color: rgba(0, 0, 0, 0.1); /* Add hover effect */
+		}
+
+		.sidebar:hover {
+			width: 250px;
+		}
+
+		.sidebar {
+			position: fixed;
+			left: 0;
+			top: 130px;
+			width: 90px;
+			height: calc(100% - 80px);
+			background: linear-gradient(180deg, #1c1c1c, #3a3a3a);
+			border-radius: 0 10px 10px 0;
+			box-shadow: 2px 0 15px rgba(0, 0, 0, 0.8);
+			display: flex;
+			flex-direction: column;
+			align-items: left;
+			padding-top: 20px;
+			transition: width 0.3s;
+		}
+
+		.sidebar .icon {
+			width: 60px;
+			height: 60px;
+			margin: 15px;
+			border-radius: 50%;
+			background-color: #4e5d6b;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			cursor: pointer;
+			transition: background-color 0.3s, transform 0.3s;
+			box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+			position: relative; /* Needed for positioning the label */
+		}
+
+		.sidebar .icon:hover {
+			background-color: #f39c12;
+			transform: scale(1.1);
+		}
+
+		.sidebar .icon img {
+			max-width: 70%;
+			max-height: 70%;
+			object-fit: contain;
+		}
+
+		.label {
+			display: none; /* Hide labels initially */
+			position: absolute; /* Position it relative to the icon */
+			left: 70px; /* Adjust based on sidebar width */
+			top: 50%;
+			transform: translateY(-50%); /* Center vertically */
+			white-space: nowrap; /* Prevent line breaks */
+			color: white; /* Adjust color as needed */
+		}
+
+		.sidebar:hover .label {
+			display: block; /* Show labels on hover */
+		}
+		.container {
+			margin-left: 130px;
+			padding-top:400px;
+			flex-grow: 1;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			text-align: center;
+			color: #ffffff;
+		}
+        /* Hide the scrollbar but keep the scroll functionality */
+#container {
+    overflow-y: scroll; /* Keep scrolling enabled */
+    -ms-overflow-style: none;  /* Hides scrollbar for Internet Explorer */
+    scrollbar-width: none; /* Hides scrollbar for Firefox */
+}
+
+/* For webkit browsers (Chrome, Safari, Edge) */
+#container::-webkit-scrollbar {
+    display: none; /* Hides the scrollbar */
+}
+
+/* General Container Styling */
+#container {
+    margin: 150px auto 0 auto;
+    padding: 20px; /* Unified padding */
+    background-color: white;
+    border-radius: 15px; /* Increased border-radius for a softer look */
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15); /* Slightly darker shadow for more depth */
+    width: 80%; /* Slightly wider for better use of screen space */
+    max-width: 1100px;
+    height: auto; /* Adjusted height to allow for flexible content */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    color: #333; /* Changed font color for better contrast */
+    overflow-y: auto;
+}
+
+/* Navigation Styling */
+nav {
+    display: flex;
+    justify-content: space-between; /* Balanced spacing between buttons */
+    background-color: #292929; /* Darker background for a sleek contrast */
+    padding: 15px; /* Increased padding for better button visibility */
+    border-radius: 10px;
+    margin-bottom: 20px; /* Added space below the navigation */
+    width: 100%; /* Full width navigation bar */
+}
+
+nav button {
+    background-color: #1de9b6;
+    border: none;
+    padding: 12px 25px; /* Increased padding for larger touch targets */
+    font-size: 18px; /* Slightly larger font size for better readability */
+    font-weight: bold;
+    color: white;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease; /* Smooth transitions */
+    border-radius: 5px; /* Softer corners for buttons */
+}
+
+nav button:hover {
+    background-color: #17cbb3;
+    transform: scale(1.05); /* Subtle zoom effect on hover */
+}
+
+/* Puzzle Table Container Styling */
+#puzzle-table-container {
+    display: none;
+    margin: 20px auto;
+    width: 90%; /* Slightly wider for better table visibility */
+    background-color: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15); /* Matching the container's shadow */
+    color: #333;
+    padding: 25px; /* Increased padding for a more comfortable layout */
+}
+
+/* Table Styling */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow for the table */
+}
+
+table th, table td {
+    padding: 15px; /* Increased padding for readability */
+    border: 1px solid #ddd;
+    text-align: left;
+}
+
+table th {
+    background-color: #1de9b6;
+    color: white;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Reduced text shadow for a more polished look */
+    letter-spacing: 1px; /* Slight letter spacing for a clean header */
+}
+
+table td {
+    background-color: #f9f9f9;
+    transition: background-color 0.3s ease; /* Add smooth hover effect */
+}
+
+table tr:hover td {
+    background-color: #eafaf4; /* Subtle background change on hover */
+}
+
+/* Edit and Delete Button Styling */
+button.edit-btn, button.delete-btn {
+    border: none;
+    padding: 10px 15px; /* Increased padding for easier clicking */
+    cursor: pointer;
+    color: white;
+    border-radius: 5px;
+    transition: background-color 0.3s ease, transform 0.2s ease; /* Add scaling effect */
+}
+
+button.edit-btn {
+    background-color: #f39c12;
+}
+
+button.delete-btn {
+    background-color: #d32f2f;
+}
+
+button.edit-btn:hover, button.delete-btn:hover {
+    transform: scale(1.05); /* Slightly larger button on hover */
+}
+
+button.delete-btn:hover {
+    background-color: #b71c1c; /* Darker red for delete button hover */
+}
+
+button.edit-btn:hover {
+    background-color: #e67e22;
+}
+
+/* Add Puzzle Form Styling */
+#add-user-form {
+    padding: 25px; /* Better padding for form elements */
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    background-color: #f7f7f7; /* Slightly lighter background */
+}
+
+#add-user-formlabel {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 16px;
+    color: #333;
+}
+
+#add-user-form input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+    transition: border-color 0.3s ease;
+}
+
+#add-user-form input:focus {
+    border-color: #1de9b6; /* Highlight input field on focus */
+}
+
+#add-user-form button {
+    padding: 12px 25px;
+    font-size: 16px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+#add-user-form button:hover {
+    background-color: #45a049;
+    transform: scale(1.05); /* Subtle scaling effect */
+}
+
+/* Responsive Design for Mobile */
+@media (max-width: 768px) {
+    #container {
+        width: 90%; /* Reduce width for smaller screens */
+    }
+
+    nav {
+        flex-direction: column; /* Stack navigation on small screens */
+        align-items: center;
+    }
+
+    nav button {
+        margin-bottom: 10px; /* Add spacing between buttons */
+        width: 100%; /* Full-width buttons on mobile */
+    }
+}
+
+
+    </style>
+</head>
+
+<body>
+    <header>
+        <a href="admin.html"><img id="logo" src="logo.jpg" alt="Logo"></a>
+        <h1>ADMIN DASHBOARD</h1>
+        <div id="profile-container">
+      <img id="profile" src="profile.png" alt="Profile">
+      <div id="submenu" class="submenu">
+        <!-- Submenu items will be injected here via JavaScript -->
+      </div>
+      </div>
+      </header>
+	
+	<div id="popup" style="height:170px; width:300px; font-size:30px; display:none; background-color: lightgreen; color: black; padding: 10px; border: 1px solid black; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1000; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+		<img src="https://media.tenor.com/A-1z4jlGrXgAAAAi/onay2.gif" height="70px" width="70px" alt="animated-icon"><hr>
+		<span id="popup-message"></span>
+	</div>
+
+	<div class="sidebar"> 
+		<a href="admin.html" class="icon">
+			<img src="https://img.icons8.com/?size=100&id=iPqKoSmxmAyJ&format=png&color=000000" alt="Icon 1">
+			<span class="label">Dashboard</span>
+		</a>
+		<a href="retrieve.html" class="icon">
+			<img src="https://img.icons8.com/?size=100&id=2Ngzn24O7Hfd&format=png&color=000000" alt="Icon 2">
+			<span class="label">Retrieve Data</span>
+		</a>
+		<a href="manage_users.html" class="icon">
+			<img src="https://img.icons8.com/?size=100&id=CBEOsABQXvP3&format=png&color=000000" alt="Icon 3">
+			<span class="label">Manage Users</span>
+		</a>
+		<a href="manage_puzzles.html" class="icon">
+			<img src="https://img.icons8.com/?size=100&id=Bo55D3VGQ8wc&format=png&color=000000" alt="Icon 4">
+			<span class="label">Manage puzzles</span>
+		</a>
+		<a class="icon" onclick="logout();">
+			<img src="https://img.icons8.com/?size=100&id=fmOzBzMvUPQR&format=png&color=000000" alt="Icon 4">
+			<span class="label">Logout</span>
+		</a>
+	</div>
+<div id="container">
+	<nav>
+        <button onclick="viewUsers()">View Users</button>
+        <button onclick="showAddUserForm()">Add User</button>
+    </nav>
+
+    <!-- User Table -->
+    <div id="user-table-container" style="display: none;">
+        <h2>Users List</h2><br>
+        <table id="user-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Edit</th>
+                    <th>Delete</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- User rows will be injected here -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Add User Form -->
+    <div id="add-user-form" style="display: none; color:black;">
+        <h2>Add New User</h2>
+        <form onsubmit="submitNewUser(event)">
+            <label for="newUserName">Name:</label>
+            <input type="text" id="newUserName" required><br>
+
+            <label for="newUserEmail">Email:</label>
+            <input type="email" id="newUserEmail" required><br>
+
+            <label for="newUserUsername">Username:</label>
+            <input type="text" id="newUserUsername" required><br>
+
+            <label for="newUserPassword">Password:</label>
+            <input type="password" id="newUserPassword" required><br>
+
+            <button type="submit">Add User</button>
+        </form>
+    </div>
+</div>
+
+
+<script>
+    // Function to view users
+    async function viewUsers() {
+        const response = await fetch('/get-users');
+        const users = await response.json();
+
+        const userTableBody = document.querySelector('#user-table tbody');
+        userTableBody.innerHTML = ''; // Clear previous data
+
+        users.forEach(user => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${user.u_name}</td>
+                <td>${user.u_mail}</td>
+                <td><button class="edit-btn" onclick="editUserDetails('${user._id}')">Edit</button></td>
+                <td><button class="delete-btn" onclick="deleteUser('${user._id}')">Delete</button></td>
+            `;
+            userTableBody.appendChild(row);
+        });
+
+        document.getElementById('user-table-container').style.display = 'block';
+        document.getElementById('add-user-form').style.display = 'none'; // Hide the Add User form
+    }
+
+    // Function to show the Add User form
+    function showAddUserForm() {
+        document.getElementById('user-table-container').style.display = 'none'; // Hide the user table
+        document.getElementById('add-user-form').style.display = 'block'; // Show the Add User form
+    }
+
+    // Function to submit a new user
+    async function submitNewUser(event) {
+        event.preventDefault();
+
+        const name = document.getElementById('newUserName').value;
+        const email = document.getElementById('newUserEmail').value;
+        const username = document.getElementById('newUserUsername').value;
+        const password = document.getElementById('newUserPassword').value;
+
+        const response = await fetch('/add-user', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                u_name: name,
+                u_mail: email,
+                u_user: username,
+                u_pwd: password
+            })
+        });
+
+        if (response.ok) {
+            alert('User added successfully');
+            viewUsers(); // Refresh the user list
+        } else {
+            alert('Failed to add user');
+        }
+    }
+
+    // Function to edit user details
+    function editUserDetails(userId) {
+        const newUserName = prompt('Enter new name for the user:');
+        const newUserEmail = prompt('Enter new email for the user:');
+        if (newUserName && newUserEmail) {
+            fetch(`/edit-user/${userId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    u_name: newUserName,
+                    u_mail: newUserEmail
+                })
+            }).then(response => {
+                if (response.ok) {
+                    alert('User updated successfully');
+                    viewUsers(); // Refresh the user list
+                } else {
+                    alert('Failed to update user');
+                }
+            });
+        }
+    }
+
+    // Function to delete a user
+    async function deleteUser(userId) {
+        const confirmation = confirm('Are you sure you want to delete this user?');
+        if (confirmation) {
+            const response = await fetch(`/delete-user/${userId}`, {
+                method: 'POST'
+            });
+
+            if (response.ok) {
+                alert('User deleted successfully');
+                viewUsers(); // Refresh the user list
+            } else {
+                alert('Failed to delete user');
+            }
+        }
+    }
+		
+		document.addEventListener('DOMContentLoaded', async () => {
+			const response = await fetch('/checklogin');
+			const data = await response.json();
+			const submenu = document.getElementById('submenu');
+
+			if (data.loggedIn) {
+				submenu.innerHTML = `<a href="#" onclick="logout()">Logout</a>`;
+			} else {
+				submenu.innerHTML = `
+					<a href="login.html">Sign In</a>
+					<a href="register.html">Register</a>
+				`;
+			}
+		});
+		
+		async function logout() {
+			const response = await fetch('/logout', {
+				method: 'POST', // Use POST for logout
+				credentials: 'include', // Include cookies for session
+			});
+
+			if (response.ok) {
+				document.getElementById('popup-message').innerText = "Logout Successful";
+				document.getElementById('popup').style.display = 'block';
+
+				// Redirect to index.html after a delay
+				setTimeout(() => {
+					window.location.href = 'index.html';
+				}, 2000); // 2-second delay before redirect
+			} else {
+				console.error('Logout failed');
+			}
+		}
+	</script>
+</body>
+
+</html>

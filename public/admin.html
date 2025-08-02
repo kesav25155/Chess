@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Chess Bear</title>
+    <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@700&family=Montserrat:wght@400&display=swap" rel="stylesheet">
+    <style>
+		hr{
+			width: 30px; 
+			height:5px; 
+			border: none; 
+			background-color: #1de9b6; 
+			margin: 10px auto;
+			box-shadow: 0 0 10px rgba(29, 233, 182, 0.5);
+		}
+        body {
+            font-family: 'Montserrat', sans-serif; /* Default font for body */
+            background: linear-gradient(to bottom right, #0f0c29, #302b63, #24243e);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            color: #ffffff;
+        }
+
+        header {
+            width: 98%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 10px 15px;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: url('https://t4.ftcdn.net/jpg/09/08/55/41/360_F_908554128_2fR6QaVgxMcmN8dRk0z1hWW0xwqMs34o.jpg') center/cover no-repeat;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 15, 15, 0.7);
+            z-index: -1;
+        }
+
+        #logo {
+            width: 100px;
+			border-radius:50px;
+        }
+
+        h1 {
+            color: #1de9b6;
+            font-family: 'Raleway', sans-serif; /* Font for header */
+            font-size: 28px;
+            margin: 0;
+            flex-grow: 1;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(29, 233, 182, 0.5);
+        }
+		h2{
+			color: gray;
+            margin: 0;
+            flex-grow: 1;
+            text-align: center;
+			text-shadow: 0 0 10px rgba(29, 233, 182, 0.3);;
+		}
+			
+        #profile {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #1de9b6;
+            transition: transform 0.3s;
+        }
+
+        #profile:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(29, 233, 182, 0.7);
+        }
+		
+		#profile-container {
+			padding-right:50px;
+			position: relative;
+		}
+
+		.submenu {
+			display: none; /* Hide by default */
+			position: absolute;
+			top: 50px; /* Adjust as needed */
+			right: 0; /* Align to the right */
+			background-color: rgba(29, 233, 182, 0.9);
+			border-radius: 5px;
+			box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+			z-index: 100;
+		}
+		#profile-container:hover .submenu {
+			display: block; /* Show on hover */
+		}
+
+		.submenu a {
+			display: block; /* Stack submenu items */
+			padding: 10px 15px;
+			color: black;
+			text-decoration: none;
+		}
+
+		.submenu a:hover {
+			background-color: rgba(0, 0, 0, 0.1); /* Add hover effect */
+		}
+
+		.sidebar:hover {
+			width: 250px;
+		}
+
+		.sidebar {
+			position: fixed;
+			left: 0;
+			top: 130px;
+			width: 90px;
+			height: calc(100% - 80px);
+			background: linear-gradient(180deg, #1c1c1c, #3a3a3a);
+			border-radius: 0 10px 10px 0;
+			box-shadow: 2px 0 15px rgba(0, 0, 0, 0.8);
+			display: flex;
+			flex-direction: column;
+			align-items: left;
+			padding-top: 20px;
+			transition: width 0.3s;
+		}
+
+		.sidebar .icon {
+			width: 60px;
+			height: 60px;
+			margin: 15px;
+			border-radius: 50%;
+			background-color: #4e5d6b;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			cursor: pointer;
+			transition: background-color 0.3s, transform 0.3s;
+			box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+			position: relative; /* Needed for positioning the label */
+		}
+
+		.sidebar .icon:hover {
+			background-color: #f39c12;
+			transform: scale(1.1);
+		}
+
+		.sidebar .icon img {
+			max-width: 70%;
+			max-height: 70%;
+			object-fit: contain;
+		}
+
+		.label {
+			display: none; /* Hide labels initially */
+			position: absolute; /* Position it relative to the icon */
+			left: 70px; /* Adjust based on sidebar width */
+			top: 50%;
+			transform: translateY(-50%); /* Center vertically */
+			white-space: nowrap; /* Prevent line breaks */
+			color: white; /* Adjust color as needed */
+		}
+
+		.sidebar:hover .label {
+			display: block; /* Show labels on hover */
+		}
+		.container {
+			margin-left: 130px;
+			padding-top:400px;
+			flex-grow: 1;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			text-align: center;
+			color: #ffffff;
+		}
+		#container {
+            margin: auto;
+            padding: 20px;
+            width: 600px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+    </style>
+</head>
+
+<body>
+	<header>
+		<a href="admin.html"><img id="logo" src="logo.jpg" alt="Logo"></a>
+		<h1>ADMIN DASHBOARD</h1>
+		<div id="profile-container">
+	  <img id="profile" src="profile.png" alt="Profile">
+	  <div id="submenu" class="submenu">
+		<!-- Submenu items will be injected here via JavaScript -->
+	  </div>
+	  </div>
+	  </header>
+	
+	<div id="popup" style="height:170px; width:300px; font-size:30px; display:none; background-color: lightgreen; color: black; padding: 10px; border: 1px solid black; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1000; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+		<img src="https://media.tenor.com/A-1z4jlGrXgAAAAi/onay2.gif" height="70px" width="70px" alt="animated-icon"><hr>
+		<span id="popup-message"></span>
+	</div>
+
+	<div class="sidebar"> 
+		<a href="admin.html" class="icon">
+			<img src="https://img.icons8.com/?size=100&id=iPqKoSmxmAyJ&format=png&color=000000" alt="Icon 1">
+			<span class="label">Dashboard</span>
+		</a>
+		<a href="retrieve.html" class="icon">
+			<img src="https://img.icons8.com/?size=100&id=2Ngzn24O7Hfd&format=png&color=000000" alt="Icon 2">
+			<span class="label">Retrieve Data</span>
+		</a>
+		<a href="manage_users.html" class="icon">
+			<img src="https://img.icons8.com/?size=100&id=CBEOsABQXvP3&format=png&color=000000" alt="Icon 3">
+			<span class="label">Manage Users</span>
+		</a>
+		<a href="manage_puzzles.html" class="icon">
+			<img src="https://img.icons8.com/?size=100&id=Bo55D3VGQ8wc&format=png&color=000000" alt="Icon 4">
+			<span class="label">Manage puzzles</span>
+		</a>
+		<a class="icon" onclick="logout();">
+			<img src="https://img.icons8.com/?size=100&id=fmOzBzMvUPQR&format=png&color=000000" alt="Icon 4">
+			<span class="label">Logout</span>
+		</a>
+	</div>
+
+	<div id="container">
+	<h1>WELCOME ADMIN !!!</h1><hr>
+	<h2>Use sidebar to navigate...</h2>
+    </div>
+
+    <script>
+		
+		
+		document.addEventListener('DOMContentLoaded', async () => {
+			const response = await fetch('/checklogin');
+			const data = await response.json();
+			const submenu = document.getElementById('submenu');
+
+			if (data.loggedIn) {
+				submenu.innerHTML = `<a href="#" onclick="logout()">Logout</a>`;
+			} else {
+				submenu.innerHTML = `
+					<a href="login.html">Sign In</a>
+					<a href="register.html">Register</a>
+				`;
+			}
+		});
+		
+		async function logout() {
+			const response = await fetch('/logout', {
+				method: 'POST', // Use POST for logout
+				credentials: 'include', // Include cookies for session
+			});
+
+			if (response.ok) {
+				document.getElementById('popup-message').innerText = "Logout Successful";
+				document.getElementById('popup').style.display = 'block';
+
+				// Redirect to index.html after a delay
+				setTimeout(() => {
+					window.location.href = 'index.html';
+				}, 2000); // 2-second delay before redirect
+			} else {
+				console.error('Logout failed');
+			}
+		}
+	</script>
+</body>
+
+</html>

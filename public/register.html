@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register</title>
+    <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@700&family=Montserrat:wght@400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif; /* Default font for body */
+			background: linear-gradient(to bottom right, #1a1a2e, #162447, #0f0c29);
+			margin-top: 180px;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            color: #ffffff;
+        }
+
+        .container {
+            margin-left: 80px;
+            padding-top: 150px;
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+        }
+		/* Form container styling */
+        .form-container {
+            background: #ececec; /* Clean white background */
+            padding: 20px;
+            border-radius: 16px; /* Elegant, rounded corners */
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1); /* Soft, deep shadow */
+            max-width: 450px;
+            width: 100%;
+			margin: 130px auto 0;
+            transition: all 0.3s ease-in-out;
+        }
+
+        /* Hover effect for the form */
+        .form-container:hover {
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1); /* Subtle increase in shadow on hover */
+        }
+
+        /* Title (Heading) styling */
+        .form-container h2 {
+            text-align: center;
+            font-size: 30px; /* Bold and larger font */
+            margin-bottom: 20px;
+            color: #2c3e50; /* Dark, elegant text */
+            font-weight: 700;
+            letter-spacing: 1px; /* Letter spacing for a refined look */
+            text-transform: uppercase; /* Uppercase text for a more professional feel */
+        }
+
+        /* Input fields styling */
+        .form-container input {
+            width: 100%;
+            padding: 11px 15px;
+            margin: 12px 0;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+            background-color: #fafafa;
+            color: #333;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+            font-family: 'Raleway', sans-serif; /* Main font for inputs */
+        }
+
+        /* Input focus styling */
+        .form-container input:focus {
+            border-color: #f39c12; /* Gold border on focus */
+            background-color: #fff;
+            box-shadow: 0 0 8px rgba(243, 156, 18, 0.4); /* Soft shadow on focus */
+            outline: none;
+        }
+
+        /* Button styling */
+        .form-container button {
+            width: 100%;
+            padding: 15px;
+            background-color: #f39c12; /* Warm yellow background */
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            letter-spacing: 1px; /* Added letter spacing for elegance */
+            box-shadow: 0 5px 15px rgba(243, 156, 18, 0.15); /* Soft shadow */
+            font-family: 'Raleway', sans-serif; /* Consistent font for buttons */
+        }
+
+        /* Button hover effect */
+        .form-container button:hover {
+            background-color: #e67e22; /* Darker orange on hover */
+            transform: translateY(-2px); /* Slight lift effect */
+            box-shadow: 0 10px 20px rgba(243, 156, 18, 0.3); /* Increased shadow on hover */
+        }
+
+        /* Link styling */
+        .form-container .login-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .form-container .login-link a {
+            color: #3498db;
+            text-decoration: none;
+            transition: color 0.3s ease, transform 0.3s ease;
+        }
+
+        /* Link hover effect */
+        .form-container .login-link a:hover {
+            text-decoration: underline;
+            color: #2980b9; /* Slightly darker color */
+            transform: translateX(3px); /* Small horizontal shift on hover */
+        }
+
+        /* Responsive design: Adjust form container for smaller screens */
+        @media (max-width: 480px) {
+            .form-container {
+                padding: 30px; /* Reduced padding for smaller screens */
+                max-width: 100%;
+            }
+
+            .form-container h2 {
+                font-size: 24px; /* Adjusted font size */
+            }
+
+            .form-container input,
+            .form-container button {
+                font-size: 14px; /* Adjusted input and button font size */
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <style>
+        header {
+          width: 98%;
+          position: fixed;
+          top: 0;
+          left: 0;
+          padding: 10px 15px;
+          z-index: 10;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          background: url('https://t4.ftcdn.net/jpg/09/08/55/41/360_F_908554128_2fR6QaVgxMcmN8dRk0z1hWW0xwqMs34o.jpg') center/cover no-repeat;
+          box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+      }
+
+      header::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: rgba(15, 15, 15, 0.7);
+          z-index: -1;
+      }
+
+      #logo {
+          width: 100px; border-radius:50px;
+      }
+
+      h1 {
+          color: #1de9b6;
+          font-family: 'Raleway', sans-serif; /* Font for header */
+          font-size: 28px;
+          margin: 0;
+          flex-grow: 1;
+          text-align: center;
+          text-shadow: 0 0 10px rgba(29, 233, 182, 0.5);
+      }
+
+      #profile {
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+          cursor: pointer;
+          border: 2px solid #1de9b6;
+          transition: transform 0.3s;
+      }
+
+      #profile:hover {
+          transform: scale(1.1);
+          box-shadow: 0 0 15px rgba(29, 233, 182, 0.7);
+      }
+      
+      #profile-container {
+          padding-right:50px;
+          position: relative;
+      }
+
+      .submenu {
+          display: none; /* Hide by default */
+          position: absolute;
+          top: 50px; /* Adjust as needed */
+          right: 0; /* Align to the right */
+          background-color: rgba(29, 233, 182, 0.9);
+          border-radius: 5px;
+          box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+          z-index: 100;
+      }
+      #profile-container:hover .submenu {
+          display: block; /* Show on hover */
+      }
+
+      .submenu a {
+          display: block; /* Stack submenu items */
+          padding: 10px 15px;
+          color: black;
+          text-decoration: none;
+      }
+
+      .submenu a:hover {
+          background-color: rgba(0, 0, 0, 0.1); /* Add hover effect */
+      }
+
+</style>
+<header>
+      <a href="index.html"><img id="logo" src="logo.jpg" alt="Logo"></a>
+      <h1>Chess Wars</h1>
+      <div id="profile-container">
+          <img id="profile" src="profile.png" alt="Profile">
+          <div id="submenu" class="submenu">
+              <!-- Submenu items will be injected here via JavaScript -->
+          </div>
+      </div>
+  </header>
+	<div id="popup" style="height:170px; width:300px; font-size:30px; display:none; background-color: lightgreen; color: black; padding: 10px; border: 1px solid black; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1000; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+		<img src="https://media.tenor.com/A-1z4jlGrXgAAAAi/onay2.gif" height="70px" width="70px" alt="animated-icon"><hr>
+		<span id="popup-message"></span>
+	</div>
+	
+    <div class="form-container">
+        <h2>Register</h2>
+		<form action="/register" method="POST">
+			<input type="text" name="u_user" placeholder="Username" required>
+			<input type="text" name="u_name" placeholder="Name" required>
+			<input type="email" name="u_mail" placeholder="Email" required>
+			<input type="password" name="u_pwd" placeholder="Password" required>
+			<input type="password" name="confirm_pwd" placeholder="Confirm Password" required>
+			<button type="submit">Register</button>
+		</form>
+
+        <div class="login-link" style="color:black;">
+            Already have an account? <a href="login.html">Login</a>
+        </div>
+    </div>
+	<script>
+	
+		document.querySelector('form').addEventListener('submit', async function(event) {
+			event.preventDefault(); // Prevent the form from submitting the traditional way
+
+			const formData = new FormData(event.target);
+			const data = {
+				u_user: formData.get('u_user'),
+				u_name: formData.get('u_name'),
+				u_mail: formData.get('u_mail'),
+				u_pwd: formData.get('u_pwd'),
+				confirm_pwd: formData.get('confirm_pwd')
+			};
+
+			try {
+				const response = await fetch('/register', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify(data)
+				});
+
+				const result = await response.json();
+
+				if (response.ok) {
+					// Show success message in popup
+					document.getElementById('popup-message').innerText = result.message;
+					document.getElementById('popup').style.display = 'block';
+
+					// Redirect to index.html after a delay
+					setTimeout(() => {
+						window.location.href = 'index.html';
+					}, 2000); // 2-second delay before redirect
+				} else {
+					// Handle error, display error message
+					alert(result.message);
+				}
+			} catch (error) {
+				console.error('Error:', error);
+				alert('Server error. Please try again later.');
+			}
+		});
+	
+		document.addEventListener('DOMContentLoaded', async () => {
+			const response = await fetch('/checklogin');
+			const data = await response.json();
+			const submenu = document.getElementById('submenu');
+
+			if (data.loggedIn) {
+				submenu.innerHTML = `<a href="#" onclick="logout()">Logout</a>`;
+			} else {
+				submenu.innerHTML = `
+					<a href="login.html">Sign In</a>
+					<a href="register.html">Register</a>
+				`;
+			}
+		});
+		
+		async function logout() {
+			const response = await fetch('/logout', {
+				method: 'POST', // Use POST for logout
+				credentials: 'include', // Include cookies for session
+			});
+
+			if (response.ok) {
+				document.getElementById('popup-message').innerText = "Logout Successful";
+				document.getElementById('popup').style.display = 'block';
+
+				// Redirect to index.html after a delay
+				setTimeout(() => {
+					window.location.href = 'index.html';
+				}, 2000); // 2-second delay before redirect
+			} else {
+				console.error('Logout failed');
+			}
+		}
+	</script>
+</body>
+
+</html>

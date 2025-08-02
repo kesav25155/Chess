@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline Multiplayer</title>
+  <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+  <script src="chessboardjs-1.0.0/js/chessboard-1.0.0.min.js"></script>
+  <script src="chessboardjs-1.0.0/js/chessboard-1.0.0.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+  <link rel="stylesheet" href="chessboardjs-1.0.0/css/chessboard-1.0.0.min.css">
+  <link rel="stylesheet" href="chessboardjs-1.0.0/css/chessboard-1.0.0.css">
+
+  <style>
+/* Base Styling */
+body {
+  font-family: 'Montserrat', sans-serif;
+  background: linear-gradient(to bottom right, #1a1a2e, #162447, #0f0c29);
+
+  margin: 0;
+  padding: 0;
+  padding-top: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  color: #ffffff;
+}
+
+h1 {
+  color: #1de9b6;
+  font-family: 'Raleway', sans-serif;
+  font-size: 32px;
+  text-align: center;
+  text-shadow: 0 0 20px rgba(29, 233, 182, 0.6);
+  letter-spacing: 3px;
+}
+
+/* Main Content Container */
+.wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 40px;
+}
+
+.info-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+  /* Chessboard Styling */
+  #myBoard {
+    width: 450px;
+    border: 6px solid #1de9b6;
+    border-radius: 15px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    background-color: rgba(255, 255, 255, 0.05);
+    padding: 10px;
+  }
+
+.player-profile-container {
+  display: flex;
+  justify-content: space-around;
+  width: 100%;
+}
+
+.player-profile {
+  width: 200px;
+  background: rgba(0, 0, 0, 0.8);
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+  transition: transform 0.3s ease;
+  text-align: center;
+}
+
+.player-profile img {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  border: 3px solid #1de9b6;
+}
+
+.player-profile h3 {
+  color: #1de9b6;
+  font-size: 22px;
+  margin-top: 15px;
+}
+
+.player-profile p {
+  color: #eeeeee;
+  font-size: 16px;
+}
+
+.fide-rating {
+  color: #f39c12;
+  font-size: 18px;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.player-profile:hover {
+  transform: scale(1.05);
+}
+
+.player-profile button {
+  margin-top: 10px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  background-color: #f39c12;
+  color: white;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.player-profile button:hover {
+  background-color: #e67e22;
+}
+
+/* Player Section: Center the profile and PGN box */
+.player-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center; /* Center the profile and PGN box */
+  margin-bottom: 30px; /* Add space between sections */
+}
+
+/* Player Profile: Centered above the PGN box */
+.player-profile {
+  text-align: center;
+  margin-bottom: 20px; /* Space between profile and PGN box */
+}
+
+/* PGN Box Styling (appearing below profiles) */
+.pgn-box {
+  background-color: rgba(0, 0, 0, 0.9);
+  padding: 15px;
+  border-radius: 10px;
+  width: 400px; /* Fixed width to ensure 5 items per row */
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px; /* Space between PGN box and next section */
+}
+
+/* Common PGN Item Styling */
+.pgn-item {
+  display: inline-block;
+  padding: 8px;
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: 5px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+  margin: 5px;
+  width: calc(20% - 10px); /* Ensure 5 items per row with equal spacing */
+  box-sizing: border-box;
+}
+
+/* PGN Container Flexbox (fixed at 5 items per row, no growth) */
+.pgn-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* Color differentiation for White and Black PGNs */
+#whitePgn .pgn-item {
+  color: #1de9b6; /* Cyan-green for White PGN items */
+}
+
+#blackPgn .pgn-item {
+  color: #ff5252; /* Red for Black PGN items */
+}
+
+/* Border for distinguishing PGN boxes */
+#whitePgnBox {
+  border: 2px solid #1de9b6;
+}
+
+#blackPgnBox {
+  border: 2px solid #ff5252;
+}
+
+/* Modal Styling */
+#gameOverModal, #confirmationModal {
+  display: none;
+  position: fixed;
+  z-index: 10;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.85);
+  justify-content: center;
+  align-items: center;
+}
+
+#gameOverModalContent, #confirmationModalContent {
+  background-color: #1de9b6;
+  padding: 30px;
+  border-radius: 20px;
+  text-align: center;
+  color: #141e30;
+  font-size: 28px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7);
+  max-width: 500px;
+  width: 90%;
+}
+
+#gameOverModal button, #confirmationModal button {
+  margin-top: 20px;
+  padding: 12px 25px;
+  font-size: 18px;
+  background-color: #f39c12;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.3s ease;
+}
+
+#gameOverModal button:hover, #confirmationModal button:hover {
+  background-color: #e67e22;
+}
+
+/* Responsive Styles */
+@media (max-width: 768px) {
+  .wrapper {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #myBoard {
+    width: 320px;
+  }
+
+  .player-profile {
+    width: 45%;
+  }
+}
+
+@media (max-width: 576px) {
+  .player-profile {
+    width: 80%;
+    margin-bottom: 20px;
+  }
+
+  #myBoard {
+    width: 250px;
+  }
+}
+.modal {
+    display: none; /* Hidden by default */
+    position: fixed; /* Stay in place */
+    z-index: 1050; /* Sit on top with a higher z-index */
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden; /* Prevent background scrolling */
+    background-color: rgba(0, 0, 0, 0.6); /* Dark overlay */
+    transition: opacity 0.3s ease-in-out; /* Smooth fade-in/out effect */
+}
+
+.modal.show {
+    display: block; /* Show modal */
+    opacity: 1; /* Full opacity */
+}
+
+.modal-content {
+    background-color: #1de9b6; /* Background color */
+    padding: 30px; /* Padding */
+    border-radius: 20px; /* Rounded corners */
+    text-align: center; /* Center-align content */
+    color: #141e30; /* Font color */
+    font-size: 28px; /* Font size */
+    max-width: 500px; /* Max width */
+    width: 90%; /* Responsive width */
+    margin: 10% auto; /* Centering */
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7); /* Deeper shadow */
+    animation: slide-down 0.5s ease-out; /* Slide down animation */
+}
+
+@keyframes slide-down {
+    from {
+        transform: translateY(-50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* Input Box */
+.modal input[type="text"], .modal input[type="email"], .modal input[type="password"] {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0 20px 0;
+    display: inline-block;
+    border: 1px solid #ccc;
+    border-radius: 10px; /* Smooth rounded corners */
+    box-sizing: border-box;
+    font-size: 18px; /* Larger text */
+    color: #333;
+    background-color: #f9f9f9; /* Light background */
+    transition: border-color 0.3s ease, box-shadow 0.3s ease; /* Smooth transitions */
+}
+
+.modal input[type="text"]:focus, .modal input[type="email"]:focus, .modal input[type="password"]:focus {
+    border-color: #1de9b6; /* Highlight border */
+    box-shadow: 0 0 8px rgba(29, 233, 182, 0.8); /* Focus glow */
+    outline: none; /* Remove default outline */
+}
+
+/* Button */
+.modal button {
+    background-color: #141e30; /* Dark button */
+    color: #fff; /* White text */
+    padding: 12px 25px;
+    border: none;
+    border-radius: 10px; /* Smooth rounded corners */
+    font-size: 18px; /* Larger font */
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.3s ease; /* Smooth transitions */
+}
+
+.modal button:hover {
+    background-color: #ff5c5c; /* Hover effect */
+    transform: scale(1.05); /* Slight enlarge on hover */
+}
+
+/* Close Button */
+.close {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    color: #141e30; /* Match modal text color */
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+.close:hover {
+    color: #ff5c5c; /* Hover effect */
+}
+
+/* Responsiveness */
+@media (max-width: 768px) {
+    .modal-content {
+        width: 80%; /* Adjust for tablets */
+    }
+}
+
+@media (max-width: 576px) {
+    .modal-content {
+        width: 90%; /* Full width for smaller screens */
+        margin-top: 20%;
+    }
+}
+
+  </style>
+</head>
+<body>
+  <style>
+    header {
+      width: 98%;
+      position: fixed;
+      top: 0;
+      left: 0;
+      padding: 10px 15px;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: url('https://t4.ftcdn.net/jpg/09/08/55/41/360_F_908554128_2fR6QaVgxMcmN8dRk0z1hWW0xwqMs34o.jpg') center/cover no-repeat;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+  }
+
+  header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 15, 15, 0.7);
+      z-index: -1;
+  }
+
+  #logo {
+      width: 100px; border-radius:50px;
+  }
+
+  h1 {
+      color: #1de9b6;
+      font-family: 'Raleway', sans-serif; /* Font for header */
+      font-size: 28px;
+      margin: 0;
+      flex-grow: 1;
+      text-align: center;
+      text-shadow: 0 0 10px rgba(29, 233, 182, 0.5);
+  }
+
+  #profile {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #1de9b6;
+      transition: transform 0.3s;
+  }
+
+  #profile:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 15px rgba(29, 233, 182, 0.7);
+  }
+
+#profile-container {
+padding-right:50px;
+position: relative;
+}
+
+.submenu {
+display: none; /* Hide by default */
+position: absolute;
+top: 50px; /* Adjust as needed */
+right: 0; /* Align to the right */
+background-color: rgba(29, 233, 182, 0.9);
+border-radius: 5px;
+box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+z-index: 100;
+}
+#profile-container:hover .submenu {
+display: block; /* Show on hover */
+}
+
+.submenu a {
+display: block; /* Stack submenu items */
+padding: 10px 15px;
+color: black;
+text-decoration: none;
+}
+
+.submenu a:hover {
+background-color: rgba(0, 0, 0, 0.1); /* Add hover effect */
+}
+
+</style>
+<header>
+  <a href="index.html"><img id="logo" src="logo.jpg" alt="Logo"></a>
+  <h1>Chess Wars</h1>
+  <div id="profile-container">
+<img id="profile" src="profile.png" alt="Profile">
+<div id="submenu" class="submenu">
+  <!-- Submenu items will be injected here via JavaScript -->
+</div>
+</div>
+</header>
+<script>
+  document.addEventListener('DOMContentLoaded', async () => {
+    const response = await fetch('/checklogin');
+    const data = await response.json();
+    const submenu = document.getElementById('submenu');
+
+    if (data.loggedIn) {
+      submenu.innerHTML = `<a href="#" onclick="logout()">Logout</a>`;
+    } else {
+      submenu.innerHTML = `
+        <a href="login.html">Sign In</a>
+        <a href="register.html">Register</a>
+      `;
+    }
+  });
+  
+  async function logout() {
+    const response = await fetch('/logout', {
+      method: 'POST', // Use POST for logout
+      credentials: 'include', // Include cookies for session
+    });
+
+    if (response.ok) {
+      document.getElementById('popup-message').innerText = "Logout Successful";
+      document.getElementById('popup').style.display = 'block';
+
+      // Redirect to index.html after a delay
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 2000); // 2-second delay before redirect
+    } else {
+      console.error('Logout failed');
+    }
+  }
+</script>
+</body>
+  <div class="wrapper">
+    <!-- White Player Profile and PGN -->
+    <div class="player-section">
+      <div class="player-profile">
+        <img src="White.png" alt="White Player">
+        <h3>White Player</h3>
+        <p>Profile: <span id="white-player">FuriousBear005</span></p>
+        <button id="white-draw-btn">Offer Draw</button>
+        <button id="white-resign-btn">Resign</button>
+      </div>
+  
+      <!-- White Player PGN (below profile) -->
+      <div id="whitePgnBox" class="pgn-box">
+        <label>PGN (White):</label>
+        <div class="pgn-container" id="whitePgn"></div>
+      </div>
+    </div>
+  
+    <!-- Chessboard and Information -->
+    <div class="info-container">
+      <div id="myBoard"></div>
+    </div>
+  
+    <!-- Black Player Profile and PGN -->
+    <div class="player-section">
+      <div class="player-profile">
+        <img src="Black.png" alt="Black Player">
+        <h3>Black Player</h3>
+        <p>Profile: <span id="black-player">RedBull007</span></p>
+        <button id="black-draw-btn">Offer Draw</button>
+        <button id="black-resign-btn">Resign</button>
+      </div>
+  
+      <!-- Black Player PGN (below profile) -->
+      <div id="blackPgnBox" class="pgn-box">
+        <label>PGN (Black):</label>
+        <div class="pgn-container" id="blackPgn"></div>
+      </div>
+    </div>
+  </div>
+  
+<!-- Game Over Modal -->
+<div id="gameOverModal">
+  <div id="gameOverModalContent">
+    <p id="gameOverMessage"></p>
+    <button id="restartGame">Restart Game</button>
+  </div>
+</div>
+
+<!-- Draw Confirmation Modal -->
+<div id="confirmationModal">
+  <div id="confirmationModalContent">
+    <p id="confirmationMessage"></p>
+    <button id="confirmYes">Yes</button>
+    <button id="confirmNo">No</button>
+  </div>
+</div>
+
+<div id="playerModal" class="modal">
+  <div class="modal-content">
+    <h3>Enter Player Details</h3>
+    <label for="white-player-name">White Player:</label>
+    <input type="text" id="white-player-name" placeholder="Enter White Player Name" /><br>
+    
+    <label for="black-player-name">Black Player:</label>
+    <input type="text" id="black-player-name" placeholder="Enter Black Player Name" /><br>
+    
+    <button id="startGameBtn">Start Game</button>
+  </div>
+</div>
+
+  <script>
+    // Show the modal when the page loads
+    document.addEventListener("DOMContentLoaded", function() {
+      document.getElementById('playerModal').style.display = 'block';
+    });
+
+    // When the "Start Game" button is clicked, capture the input and start the game
+    document.getElementById('startGameBtn').addEventListener('click', function() {
+      var whitePlayerInput = document.getElementById('white-player-name').value;
+      var blackPlayerInput = document.getElementById('black-player-name').value;
+
+      if (whitePlayerInput && blackPlayerInput) {
+        whitePlayer = whitePlayerInput;  // Set the white player variable
+        blackPlayer = blackPlayerInput;  // Set the black player variable
+        
+        // Hide the modal after input is provided
+        document.getElementById('playerModal').style.display = 'none';
+
+        // Optionally update the player profiles on the page
+        document.getElementById('white-player').textContent = whitePlayer;
+        document.getElementById('black-player').textContent = blackPlayer;
+
+        // You can call saveGameData here if you want to save an initial game state
+        saveGameData('new_game');
+      } else {
+        alert('Please enter both player names.');
+      }
+    });
+    var board = null;
+    var game = new Chess();
+    var $movesList = $('#moves-list');
+
+    function generateGameId() {
+      // Generate a unique game ID using current time and a random number
+      var timestamp = Date.now();  // Get the current time in milliseconds
+      var randomNum = Math.floor(Math.random() * 1000000);  // Generate a random number
+      return 'game_' + timestamp + '_' + randomNum;
+    }
+
+    var gameId = generateGameId();  // Use the generated game ID
+    console.log('Generated Game ID:', gameId);
+
+
+    // Function to save game data via AJAX
+    function saveGameData(status) {
+      var gameData = {
+        game_id: gameId,
+        fen: game.fen(),
+        pgn:game.pgn(),
+        status: status
+      };
+
+      // AJAX request to save game data
+      fetch('/saveGame', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(gameData),
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          console.log('Game saved successfully');
+        } else {
+          console.error('Error saving game');
+        }
+      })
+      .catch((error) => {
+        console.error('Error:', error);
+      });
+    }
+
+    // onDragStart function
+    function onDragStart(source, piece, position, orientation) {
+      if (game.game_over()) return false;
+      if ((game.turn() === 'w' && piece.search(/^b/) !== -1) || (game.turn() === 'b' && piece.search(/^w/) !== -1)) {
+        return false;
+      }
+    }
+  
+    // onDrop function
+    function onDrop(source, target) {
+      var move = game.move({
+        from: source,
+        to: target,
+        promotion: 'q' // Promote to queen
+      });
+  
+      if (move === null) return 'snapback';
+      updateStatus();
+      updateMoves();
+      saveGameData('in_progress'); 
+      board.flip();  // Flip the board automatically after each move
+    }
+  
+    // onSnapEnd function to update the board
+    function onSnapEnd() {
+      board.position(game.fen());
+    }
+  
+    // Update PGN function
+    function updateStatus() {
+      var moveColor = 'White';
+      if (game.in_checkmate()) {
+        showGameOverModal(moveColor + ' wins by checkmate!');
+        saveGameData('completed');
+      } else if (game.in_draw()) {
+        showGameOverModal('The game ended in a draw!');
+        saveGameData('draw');
+      }
+      var moves = game.history({ verbose: true });
+
+      var whitePgnContainer = document.getElementById('whitePgn');
+      var blackPgnContainer = document.getElementById('blackPgn');
+
+      whitePgnContainer.innerHTML = '';
+      blackPgnContainer.innerHTML = '';
+
+      for (var i = Math.max(0, moves.length - 10); i < moves.length; i++) {
+    // Create a div for each move
+    var moveItem = document.createElement('div');
+    moveItem.classList.add('pgn-item');
+    
+    // Move numbering (both for White and Black)
+    var moveNumber = Math.floor(i / 2) + 1;
+
+    // White's move (even index)
+    if (i % 2 === 0) {
+      // White's move in the White PGN container
+      moveItem.innerHTML = moveNumber + '. ' + moves[i].san;
+      whitePgnContainer.appendChild(moveItem);
+
+    } else {  // Black's move (odd index)
+      // Black's move in the Black PGN container
+      moveItem.innerHTML = moveNumber + '. ' + moves[i].san;
+      blackPgnContainer.appendChild(moveItem);
+    }
+  }
+
+    }
+  
+    // Function to show the game over modal
+    function showGameOverModal(message) {
+      $('#gameOverMessage').text(message);
+      $('#gameOverModal').css('display', 'flex');
+    }
+  
+  // Restart Game Logic
+  $('#restartGame').click(function() {
+      $('#gameOverModal').css('display', 'none');
+      game.reset(); // Reset the game
+      board.position('start'); // Reset the board to the starting position
+  
+      board.orientation('white');
+      
+      updateStatus(); // Update the status
+      gameId = generateGameId(); 
+      saveGameData('new_game'); 
+  });
+  
+  
+    // Draw and resign button handlers with confirmation
+    function showConfirmationModal(message, actionCallback) {
+      $('#confirmationMessage').text(message);
+      $('#confirmationModal').css('display', 'flex');
+  
+      $('#confirmYes').off().on('click', function() {
+        actionCallback();
+        $('#confirmationModal').css('display', 'none');
+      });
+  
+      $('#confirmNo').off().on('click', function() {
+        $('#confirmationModal').css('display', 'none');
+      });
+    }
+  
+    $('#white-draw-btn, #black-draw-btn').click(function() {
+      var player = ($(this).attr('id') === 'white-draw-btn') ? 'White' : 'Black';
+      showConfirmationModal(player + ' player is offering a draw. Do you accept?', function() {
+        showGameOverModal('The game ended in a draw!');
+        saveGameData('draw'); 
+      });
+    });
+  
+    $('#white-resign-btn').click(function() {
+      showConfirmationModal('White is resigning. Do you confirm?', function() {
+        showGameOverModal('Black wins by resignation!');
+        saveGameData('resigned');
+      });
+    });
+  
+    $('#black-resign-btn').click(function() {
+      showConfirmationModal('Black is resigning. Do you confirm?', function() {
+        showGameOverModal('White wins by resignation!');
+        saveGameData('resigned');
+      });
+    });
+    // Function to update the moves list
+    function updateMoves() {
+      var moves = game.history({verbose: true});
+      var moveHistory = moves.map(function (move) {
+        return move.san;
+      }).join(', ');
+      $movesList.html('<div class="move-item">' + moveHistory + '</div>');
+    }
+  
+      // Initialize the chessboard
+      var config = {
+        draggable: true,
+        position: 'start',
+        onDragStart: onDragStart,
+        onDrop: onDrop,
+        onSnapEnd: onSnapEnd
+        
+      };
+      board = Chessboard('myBoard', config);
+  
+    // Update status and moves when the game starts
+    updateStatus();
+    updateMoves();
+  </script>
+
+</body>
+</html>

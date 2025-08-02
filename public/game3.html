@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analysis</title>
+  <!-- jQuery, Chessboard.js, and Chess.js -->
+  <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+  <script src="chessboardjs-1.0.0/js/chessboard-1.0.0.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+  <script src="kingdom-master/js/stockfish8.js"></script>
+  <link rel="stylesheet" href="chessboardjs-1.0.0/css/chessboard-1.0.0.min.css">
+  
+ <!-- Stylesheet -->
+ <style>
+  /* Base Styling */
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: linear-gradient(to bottom right, #1a1a2e, #162447, #0f0c29);
+
+    margin: 0;
+    padding: 0;
+    padding-top: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    color: #ffffff;
+    flex-direction: column; /* Adjusted to ensure content is stacked vertically */
+  }
+
+  h1 {
+    color: #1de9b6;
+    font-family: 'Raleway', sans-serif;
+    font-size: 32px;
+    text-align: center;
+    text-shadow: 0 0 20px rgba(29, 233, 182, 0.6);
+    letter-spacing: 3px;
+  }
+
+  /* Wrapper */
+  .wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 40px;
+    margin-bottom: 30px; /* Added space between board and buttons */
+  }
+
+  /* Chessboard Styling */
+  #myBoard {
+    width: 450px;
+    border: 6px solid #1de9b6;
+    border-radius: 15px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    background-color: rgba(255, 255, 255, 0.05);
+    padding: 10px;
+  }
+
+  /* Player Profile Styling */
+  .player-profile {
+    width: 200px;
+    background: rgba(0, 0, 0, 0.8);
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+    text-align: center;
+    transition: transform 0.3s ease;
+  }
+
+  .player-profile img {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    border: 3px solid #1de9b6;
+  }
+
+  .player-profile h3 {
+    color: #1de9b6;
+    font-size: 22px;
+    margin-top: 15px;
+  }
+
+  .player-profile p {
+    color: #eeeeee;
+    font-size: 16px;
+  }
+
+  .fide-rating {
+    color: #f39c12;
+    font-size: 18px;
+    font-weight: bold;
+    margin-top: 10px;
+  }
+
+  .player-profile:hover {
+    transform: scale(1.05);
+  }
+
+  .player-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 30px;
+  }
+
+  /* PGN Box Styling */
+  .pgn-box {
+    background-color: rgba(0, 0, 0, 0.9);
+    padding: 15px;
+    border-radius: 10px;
+    width: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .pgn-item {
+    padding: 8px;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 5px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+    margin: 5px;
+    width: calc(20% - 10px);
+    text-align: center;
+  }
+
+  .pgn-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  #whitePgn .pgn-item {
+    color: #1de9b6;
+  }
+
+  #blackPgn .pgn-item {
+    color: #ff5252;
+  }
+
+  #whitePgnBox {
+    border: 2px solid #1de9b6;
+  }
+
+  #blackPgnBox {
+    border: 2px solid #ff5252;
+  }
+
+  /* Modal Styling */
+  #gameOverModal, #confirmationModal {
+    display: none;
+    position: fixed;
+    z-index: 10;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.85);
+    justify-content: center;
+    align-items: center;
+  }
+
+  #gameOverModalContent, #confirmationModalContent {
+    background-color: #1de9b6;
+    padding: 30px;
+    border-radius: 20px;
+    text-align: center;
+    color: #141e30;
+    font-size: 28px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7);
+    max-width: 500px;
+    width: 90%;
+  }
+
+  #gameOverModal button, #confirmationModal button {
+    margin-top: 20px;
+    padding: 12px 25px;
+    font-size: 18px;
+    background-color: #f39c12;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.3s ease;
+  }
+
+  #gameOverModal button:hover, #confirmationModal button:hover {
+    background-color: #e67e22;
+  }
+
+  /* Responsive Styles */
+  @media (max-width: 768px) {
+    .wrapper {
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #myBoard {
+      width: 320px;
+    }
+
+    .player-profile {
+      width: 45%;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .player-profile {
+      width: 80%;
+      margin-bottom: 20px;
+    }
+
+    #myBoard {
+      width: 250px;
+    }
+  }
+
+  /* Button Styles */
+  .button-container {
+    display: flex;
+    justify-content: center;
+    position: absolute;
+    bottom: 30px; /* Positioned at the bottom */
+    width: 100%;
+  }
+
+/* Button Styles */
+.btn {
+  margin-top: 20px;
+  padding: 12px 25px;
+  font-size: 18px;
+  background-color: #00b894; /* Cyan Green */
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: bold;
+  text-transform: uppercase; /* Make text uppercase */
+  letter-spacing: 1px; /* Spacing between letters */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Soft shadow for depth */
+  transition: all 0.3s ease;
+}
+
+/* Button Hover Effect */
+.btn:hover {
+  background-color: #00b37e; /* Darker cyan green for hover */
+  transform: translateY(-2px); /* Slight lift effect */
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3); /* More intense shadow */
+}
+
+/* Button Active Effect */
+.btn:active {
+  background-color: #009c6f; /* Darker shade when button is pressed */
+  transform: translateY(2px); /* Pressed effect */
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); /* Subtle shadow when active */
+}
+
+/* Button Focus (Optional, for accessibility) */
+.btn:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 184, 148, 0.5); /* Cyan green glow effect */
+}
+
+</style>
+</head>
+<body>
+  <style>
+		header {
+		  width: 98%;
+		  position: fixed;
+		  top: 0;
+		  left: 0;
+		  padding: 10px 15px;
+		  z-index: 10;
+		  display: flex;
+		  justify-content: space-between;
+		  align-items: center;
+		  background: url('https://t4.ftcdn.net/jpg/09/08/55/41/360_F_908554128_2fR6QaVgxMcmN8dRk0z1hWW0xwqMs34o.jpg') center/cover no-repeat;
+		  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+	  }
+
+	  header::before {
+		  content: '';
+		  position: absolute;
+		  top: 0;
+		  left: 0;
+		  width: 100%;
+		  height: 100%;
+		  background: rgba(15, 15, 15, 0.7);
+		  z-index: -1;
+	  }
+
+	  #logo {
+		  width: 100px; border-radius:50px;
+	  }
+
+	  h1 {
+		  color: #1de9b6;
+		  font-family: 'Raleway', sans-serif; /* Font for header */
+		  font-size: 28px;
+		  margin: 0;
+		  flex-grow: 1;
+		  text-align: center;
+		  text-shadow: 0 0 10px rgba(29, 233, 182, 0.5);
+	  }
+
+	  #profile {
+		  width: 40px;
+		  height: 40px;
+		  border-radius: 50%;
+		  cursor: pointer;
+		  border: 2px solid #1de9b6;
+		  transition: transform 0.3s;
+	  }
+
+	  #profile:hover {
+		  transform: scale(1.1);
+		  box-shadow: 0 0 15px rgba(29, 233, 182, 0.7);
+	  }
+	  
+	  #profile-container {
+		  padding-right:50px;
+		  position: relative;
+	  }
+
+	  .submenu {
+		  display: none; /* Hide by default */
+		  position: absolute;
+		  top: 50px; /* Adjust as needed */
+		  right: 0; /* Align to the right */
+		  background-color: rgba(29, 233, 182, 0.9);
+		  border-radius: 5px;
+		  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+		  z-index: 100;
+	  }
+	  #profile-container:hover .submenu {
+		  display: block; /* Show on hover */
+	  }
+
+	  .submenu a {
+		  display: block; /* Stack submenu items */
+		  padding: 10px 15px;
+		  color: black;
+		  text-decoration: none;
+	  }
+
+	  .submenu a:hover {
+		  background-color: rgba(0, 0, 0, 0.1); /* Add hover effect */
+	  }
+
+</style>
+<header>
+	  <a href="index.html"><img id="logo" src="logo.jpg" alt="Logo"></a>
+	  <h1>Chess Wars</h1>
+	  <div id="profile-container">
+		  <img id="profile" src="profile.png" alt="Profile">
+		  <div id="submenu" class="submenu">
+			  <!-- Submenu items will be injected here via JavaScript -->
+		  </div>
+	  </div>
+  </header>
+  <script>
+		document.addEventListener('DOMContentLoaded', async () => {
+			const response = await fetch('/checklogin');
+			const data = await response.json();
+			const submenu = document.getElementById('submenu');
+
+			if (data.loggedIn) {
+				submenu.innerHTML = `<a href="#" onclick="logout()">Logout</a>`;
+			} else {
+				submenu.innerHTML = `
+					<a href="login.html">Sign In</a>
+					<a href="register.html">Register</a>
+				`;
+			}
+		});
+		
+		async function logout() {
+			const response = await fetch('/logout', {
+				method: 'POST', // Use POST for logout
+				credentials: 'include', // Include cookies for session
+			});
+
+			if (response.ok) {
+				document.getElementById('popup-message').innerText = "Logout Successful";
+				document.getElementById('popup').style.display = 'block';
+
+				// Redirect to index.html after a delay
+				setTimeout(() => {
+					window.location.href = 'index.html';
+				}, 2000); // 2-second delay before redirect
+			} else {
+				console.error('Logout failed');
+			}
+		}
+	</script>
+</body>
+<div class="wrapper">
+  <!-- White Player Profile -->
+  <div class="player-section">
+    <div class="player-profile">
+      <img src="White.png" alt="White Player">
+      <h3>White Player</h3>
+      <p>Profile: <span id="white-player"></span></p>
+    </div>
+  </div>
+
+  <!-- Chessboard -->
+  <div id="myBoard"></div>
+
+  <!-- Black Player Profile -->
+  <div class="player-section">
+    <div class="player-profile">
+      <img src="Black.png" alt="Black Player">
+      <h3>Black Player</h3>
+      <p>Profile: <span id="black-player"></span></p>
+    </div>
+  </div>
+</div>
+<div class="button-container">
+  <button id="prevButton" class="btn">Previous</button>&emsp;
+  <button id="nextButton" class="btn">Next</button>
+</div>
+
+<!-- Game Over Modal -->
+<div id="gameOverModal">
+  <div id="gameOverModalContent">
+    <p>Game Over</p>
+    <button id="closeGameOverModal">Close</button>
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div id="confirmationModal">
+  <div id="confirmationModalContent">
+    <p>Are you sure you want to proceed?</p>
+    <button id="confirmButton">Yes</button>
+    <button id="cancelButton">Cancel</button>
+  </div>
+</div>
+<script>
+  var board = null;
+  var game = new Chess();
+  var stockfish = new Worker('kingdom-master/js/stockfish8.js');
+  
+  window.onload = function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const pgn = urlParams.get('pgn'); // Get PGN from the URL if present
+      const grandmasterName = urlParams.get('grandmasterName');
+      const opponentName = urlParams.get('opponentName');
+    
+      // You can now use these values on your page, for example:
+      document.getElementById('white-player').innerText = grandmasterName;
+      document.getElementById('black-player').innerText = opponentName;
+  
+      // Load PGN if provided
+      if (pgn) {
+          simulatePGNMoves(pgn);
+      }
+  
+      // Fetch and update user profile
+      fetchUserProfile();
+  };
+  
+  // Function to simulate PGN moves with Next and Prev buttons
+function simulatePGNMoves(pgn) {
+    game.load_pgn(pgn);  // Load PGN into the chess.js game object
+    const moves = game.history();  // Get all moves from the PGN
+
+    // Initialize the chessboard at the starting position
+    const config = {
+        draggable: false,  // Disable piece dragging during simulation
+        position: 'start'  // Start from the initial position
+    };
+    board = Chessboard('myBoard', config);
+
+    let moveIndex = 0;  // Track the current move index
+
+    // Function to update the board to the current move index
+    function updateBoard() {
+        game.reset();  // Reset the game to the starting position
+        for (let i = 0; i < moveIndex; i++) {
+            game.move(moves[i]);  // Replay moves up to the current move index
+        }
+        board.position(game.fen());  // Update the chessboard to the current position
+    }
+
+    // Function to play the next move
+    function playNextMove() {
+        if (moveIndex < moves.length) {
+            moveIndex++;
+            updateBoard();  // Update board after the next move
+        }
+    }
+
+    // Function to play the previous move
+    function playPrevMove() {
+        if (moveIndex > 0) {
+            moveIndex--;
+            updateBoard();  // Update board after undoing the last move
+        }
+    }
+
+    // Add event listeners for the Next and Prev buttons
+    document.getElementById('nextButton').addEventListener('click', playNextMove);
+    document.getElementById('prevButton').addEventListener('click', playPrevMove);
+
+    // Initialize the board with the first move (if needed)
+    updateBoard();
+}
+
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile</title>
+    <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@700&family=Montserrat:wght@400&display=swap" rel="stylesheet">
+    <style>
+    /* Base Styling */
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: linear-gradient(to bottom right, #1a1a2e, #162447, #0f0c29);
+      margin: 0;
+      padding: 0;
+      margin-top: 70px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: #ffffff;
+    }
+
+
+		.sidebar:hover {
+			width: 200px;
+		}
+
+		.sidebar {
+			position: fixed;
+			left: 0;
+			top: 100px;
+			width: 90px;
+			height: calc(100% - 80px);
+			background: linear-gradient(180deg, #1c1c1c, #3a3a3a);
+			border-radius: 0 10px 10px 0;
+			box-shadow: 2px 0 15px rgba(0, 0, 0, 0.8);
+			display: flex;
+			flex-direction: column;
+			align-items: left;
+			padding-top: 20px;
+			transition: width 0.3s;
+		}
+
+		.sidebar .icon {
+			width: 60px;
+			height: 60px;
+			margin: 15px;
+			border-radius: 50%;
+			background-color: #4e5d6b;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			cursor: pointer;
+			transition: background-color 0.3s, transform 0.3s;
+			box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+			position: relative; /* Needed for positioning the label */
+		}
+
+		.sidebar .icon:hover {
+			background-color: #f39c12;
+			transform: scale(1.1);
+		}
+
+		.sidebar .icon img {
+			max-width: 70%;
+			max-height: 70%;
+			object-fit: contain;
+		}
+
+		.label {
+			display: none; /* Hide labels initially */
+			position: absolute; /* Position it relative to the icon */
+			left: 70px; /* Adjust based on sidebar width */
+			top: 50%;
+			transform: translateY(-50%); /* Center vertically */
+			white-space: nowrap; /* Prevent line breaks */
+			color: white; /* Adjust color as needed */
+		}
+
+		.sidebar:hover .label {
+			display: block; /* Show labels on hover */
+		}
+
+        .container {
+            margin-left: 80px;
+            padding-top: 100px;
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+        }
+		/* Profile container styling */
+        .prof-container {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 0 0 rgba(0, 0, 0, 0); /* Removed initial shadow */
+            max-width: 500px;
+            width: 100%;
+            margin: auto;
+            transition: all 0.3s ease-in-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .prof-container:hover {
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1); /* Shadow only on hover */
+        }
+
+        .prof-container h2 {
+            text-align: center;
+            font-size: 30px;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Profile picture */
+        .prof-picture {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .prof-picture img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #f39c12;
+        }
+
+        /* User information */
+        .user-info {
+            margin-bottom: 20px;
+            font-size: 18px;
+            color: #333;
+        }
+
+        .user-info p {
+            margin: 15px 0;
+            padding-left: 10px;
+            padding-right: 10px;
+            margin-bottom: 25px; /* Increased space between details */
+        }
+
+        .user-info span {
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        /* Editable fields styling */
+        .editable {
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 16px;
+            color: #555;
+            transition: border 0.3s ease, background-color 0.3s ease;
+        }
+
+        .editable:focus {
+            outline: none;
+            border-color: #f39c12;
+            background-color: #fffbe6;
+        }
+
+        .editable[contenteditable="true"] {
+            background-color: #fff;
+            border-color: #f39c12;
+        }
+
+        .editable[contenteditable="false"] {
+            background-color: #f9f9f9;
+            border-color: #ddd;
+        }
+
+        /* Edit and Logout buttons in a single row */
+        .button-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .edit-button,
+        .logout-button {
+            width: 48%;
+            padding: 15px;
+            font-size: 18px;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(243, 156, 18, 0.15);
+        }
+
+        .edit-button {
+            background-color: #f39c12;
+            color: white;
+        }
+
+        .edit-button:hover {
+            background-color: #e67e22;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(243, 156, 18, 0.3);
+        }
+
+        .logout-button {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .logout-button:hover {
+            background-color: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(231, 76, 60, 0.3);
+        }
+
+        /* Responsive design */
+        @media (max-width: 480px) {
+            .prof-container {
+                padding: 30px;
+                max-width: 100%;
+            }
+
+            .prof-container h2 {
+                font-size: 24px;
+            }
+
+            .user-info {
+                font-size: 16px;
+            }
+
+            .edit-button,
+            .logout-button {
+                font-size: 14px;
+            }
+
+            .button-container {
+                flex-direction: column;
+            }
+
+            .edit-button,
+            .logout-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <style>
+        header {
+          width: 98%;
+          position: fixed;
+          top: 0;
+          left: 0;
+          padding: 10px 15px;
+          z-index: 10;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          background: url('https://t4.ftcdn.net/jpg/09/08/55/41/360_F_908554128_2fR6QaVgxMcmN8dRk0z1hWW0xwqMs34o.jpg') center/cover no-repeat;
+          box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+      }
+
+      header::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: rgba(15, 15, 15, 0.7);
+          z-index: -1;
+      }
+
+      #logo {
+          width: 100px; border-radius:50px;
+      }
+
+      h1 {
+          color: #1de9b6;
+          font-family: 'Raleway', sans-serif; /* Font for header */
+          font-size: 28px;
+          margin: 0;
+          flex-grow: 1;
+          text-align: center;
+          text-shadow: 0 0 10px rgba(29, 233, 182, 0.5);
+      }
+
+      #profile {
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+          cursor: pointer;
+          border: 2px solid #1de9b6;
+          transition: transform 0.3s;
+      }
+
+      #profile:hover {
+          transform: scale(1.1);
+          box-shadow: 0 0 15px rgba(29, 233, 182, 0.7);
+      }
+      
+      #profile-container {
+          padding-right:50px;
+          position: relative;
+      }
+
+      .submenu {
+          display: none; /* Hide by default */
+          position: absolute;
+          top: 50px; /* Adjust as needed */
+          right: 0; /* Align to the right */
+          background-color: rgba(29, 233, 182, 0.9);
+          border-radius: 5px;
+          box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+          z-index: 100;
+      }
+      #profile-container:hover .submenu {
+          display: block; /* Show on hover */
+      }
+
+      .submenu a {
+          display: block; /* Stack submenu items */
+          padding: 10px 15px;
+          color: black;
+          text-decoration: none;
+      }
+
+      .submenu a:hover {
+          background-color: rgba(0, 0, 0, 0.1); /* Add hover effect */
+      }
+
+</style>
+<header>
+      <a href="index.html"><img id="logo" src="logo.jpg" alt="Logo"></a>
+      <h1>Chess Wars</h1>
+      <div id="profile-container">
+          <img id="profile" src="profile.png" alt="Profile">
+          <div id="submenu" class="submenu">
+              <!-- Submenu items will be injected here via JavaScript -->
+          </div>
+      </div>
+  </header>
+	<div id="popup" style="height:170px; width:300px; font-size:30px; display:none; background-color: lightgreen; color: black; padding: 10px; border: 1px solid black; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1000; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+		<img src="https://media.tenor.com/A-1z4jlGrXgAAAAi/onay2.gif" height="70px" width="70px" alt="animated-icon"><hr>
+		<span id="popup-message"></span>
+	</div>
+
+    <div class="prof-container">
+        <h2>My Profile</h2>
+        <div class="prof-picture">
+            <img src="White.png" alt="Prof Picture">
+        </div>
+
+        <div class="user-info">
+            <p><span>Name:</span> <span id="name" class="editable" contenteditable="false"></span></p>
+            <p><span>Email:</span> <span id="mail" class="editable" contenteditable="false"></span></p>
+            <p><span>Username:</span> <span id="username" class="editable" contenteditable="false"></span></p>
+            <p><span>Password:</span> <span id="password" class="editable" contenteditable="false"></span></p>
+        </div>
+
+        <div class="button-container">
+            <button class="edit-button" id="editButton">Edit Profile</button>
+            <button class="logout-button" id="logoutButton" onclick="logout()">Log Out</button>
+        </div>
+    </div>
+	
+
+    <script>
+        // Get the edit button, logout button, and editable fields
+        const editButton = document.getElementById('editButton');
+        const editableFields = document.querySelectorAll('.editable');
+
+        // Edit profile functionality
+		editButton.addEventListener('click', async function() {
+			// Toggle editable mode
+			editableFields.forEach(field => {
+				field.contentEditable = (field.contentEditable === "false" ? "true" : "false");
+				field.classList.toggle('editable', field.contentEditable === "true");
+			});
+
+			// Change the button text to "Save Profile" when editing
+			if (editButton.textContent === 'Edit Profile') {
+				editButton.textContent = 'Save Profile';
+			} else {
+				editButton.textContent = 'Edit Profile';
+				
+				// Gather updated data
+				const updatedData = {
+					name: document.getElementById('name').textContent,
+					mail: document.getElementById('mail').textContent,
+					username: document.getElementById('username').textContent,
+					passwd: document.getElementById('password').textContent
+				};
+
+				// Send updated data to server
+				try {
+					const response = await fetch('/userprofile', {
+						method: 'PUT',
+						headers: {
+							'Content-Type': 'application/json',
+						},
+						body: JSON.stringify(updatedData)
+					});
+
+					const result = await response.json();
+					if (response.ok) {
+						document.getElementById('popup-message').innerText = "Profile Updated";
+						document.getElementById('popup').style.display = 'block';
+						setTimeout(() => {
+							document.getElementById('popup').style.display = 'none';
+						}, 2000); // 2-second delay before redirect
+					} else {
+						alert(result.message);
+					}
+				} catch (error) {
+					console.error('Error updating profile:', error);
+				}
+			}
+		});
+		
+		
+		
+		
+		async function logout() {
+			const response = await fetch('/logout', {
+				method: 'POST', // Use POST for logout
+				credentials: 'include', // Include cookies for session
+			});
+
+			if (response.ok) {
+				document.getElementById('popup-message').innerText = "Logout Successful";
+				document.getElementById('popup').style.display = 'block';
+
+				// Redirect to index.html after a delay
+				setTimeout(() => {
+					window.location.href = 'index.html';
+				}, 2000); // 2-second delay before redirect
+			} else {
+				console.error('Logout failed');
+			}
+		}
+		
+		document.addEventListener('DOMContentLoaded', async () => {
+			try {
+				const response = await fetch('/userprofile');
+				if (!response.ok) {
+					throw new Error('Failed to fetch user data');
+				}
+				const userData = await response.json();
+				
+				// Update the fields with user data
+				document.getElementById('name').textContent = userData.name;
+				document.getElementById('mail').textContent = userData.mail;
+				document.getElementById('username').textContent = userData.username;
+				document.getElementById('password').textContent = userData.passwd;
+			} catch (error) {
+				console.error('Error fetching user data:', error);
+				// Optionally display an error message to the user
+			}
+		});
+		
+		
+		document.addEventListener('DOMContentLoaded', async () => {
+			const response = await fetch('/checklogin');
+			const data = await response.json();
+			const submenu = document.getElementById('submenu');
+
+			if (data.loggedIn) {
+				submenu.innerHTML = `<a href="#" onclick="logout()">Logout</a>`;
+			} else {
+				submenu.innerHTML = `
+					<a href="login.html">Sign In</a>
+					<a href="register.html">Register</a>
+				`;
+			}
+		});
+		
+    </script>
+</body>
+
+</html>
